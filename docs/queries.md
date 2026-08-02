@@ -28,11 +28,12 @@
 
 #### Матчи
 1. Матчи клуба в турнире (сыгранные):
-   * ...
+   * [https://api.lfl.ru/api/matches?club=7906&currentDate=true&tournament=27981&per_page=20](https://api.lfl.ru/api/matches?club=7906&currentDate=true&tournament=27981&per_page=20)
    * иногда может возвращать несыгранный матч ([пример](https://page.lfl.ru/matches-calendar/2282?order=desc&currentDate=true))
+   * иногда бывают матчи без даты
    * нет фильтра по дивизиону + дивизион не всегда указан в ответе ([пример](https://api.lfl.ru/api/matches?club=2282&division_id=d1086&season=&per_page=40&currentDate=true&sort=time))
 2. Протокол матча
-   * ...
+   * [https://page.lfl.ru/_next/data/toIPS8Cj48vABV0SifN1J/ru/protocols/924077391.json](https://page.lfl.ru/_next/data/toIPS8Cj48vABV0SifN1J/ru/protocols/924077391.json)
    * в ответе не предусмотрены передачи
 3. Матчи игрока (используется player_id, отсортированы по убыванию даты) 
    * [https://api.lfl.ru/api/persons/39335/matches?per_page=30&tournament=29582&season=82](https://api.lfl.ru/api/persons/39335/matches?per_page=30&tournament=29582&season=82)

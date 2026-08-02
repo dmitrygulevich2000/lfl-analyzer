@@ -1,6 +1,8 @@
-from .JSONFileCache import *
 import requests
 from urllib.parse import urlencode
+import time
+
+from .JSONFileCache import *
 
 
 class LflDataLoader:
@@ -30,7 +32,11 @@ class LflDataLoader:
         pass
 
     def query_url(url, params):
-        resp = requests.get(url, params)
+        headers = {
+            "Accept-Language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+        }
+        resp = requests.get(url, params, headers=headers)
         # print(url, params)
         if (resp.status_code != 200):
             raise RuntimeError(

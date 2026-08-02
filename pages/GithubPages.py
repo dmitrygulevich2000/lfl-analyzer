@@ -97,7 +97,7 @@ class GithubPages:
         with open("{}/name.txt".format(report_dir), "w") as f:
             f.write(name_russian)
         with open("{}/{}.html".format(report_dir, today), "w") as f:
-            f.write(f"---\ntitle: {name_russian}\n---\n")
+            f.write(f"---\ntitle: {name_russian}\nlayout: report\n---\n")
             renderer = HtmlRenderer(f)
             report.render(renderer, 2)
 
@@ -137,19 +137,21 @@ class GithubPages:
         report_dirs.sort(reverse=True, key=lambda d: d.reports[0].created_at)
         return report_dirs
 
-    def _append_to_index(self, file, report_dirs):
+    def _append_to_index(self, file, report_dirs: List[ReportDirectory]):
         file.write("## neon-reports\n\n")
-        for dir in report_dirs:
+        for i, dir in enumerate(report_dirs):
+            if i > 0 and report_dirs[i-1].reports[0].created_at.year != dir.reports[0].created_at.year:
+                file.write("---\n\n")
             file.write(f"* {dir.name}\n")
             for rep in dir.reports:
                 file.write(f"  * [{rep.created_at.strftime(DISPLAY_DATE_FORMAT)}]({rep.path_rel_to_index})\n")
             file.write("\n")
 
     def _reports_dir(self):
-        return os.path.join(self.directory, "reports")
+        return self.directory
 
     def _index_dir(self):
         return self.directory
 
     def _index_file(self):
-        return os.path.join(self.directory, "README.md")
+        return os.path.join(self._index_dir(), "README.md")

@@ -41,22 +41,25 @@ class ClubStatsReportBase(Report):
         total_points = 0
         ages_array = []
         for match in matches_json:
+            mid = match["match_id"]
+
             total_games += 1
             total_points += club_points(match, club)
             if is_techical_defeat(match):
                 continue
 
             protocol = ProtocolLoader(self.build_id, match["match_id"]).load_json()
-            club_lineup = [p for p in protocol["lineup"] if p["club_id"] == club]
+            club_lineup = [p for p in protocol["lineup"] if
+                           p["club_id"] == club and is_club_player(mid, p["person_id"])]
 
             turnout = len(club_lineup)
-            if turnout > 15:
+            if turnout > 15 or turnout == 0:
                 # skip match with possibly wrong protocol
                 continue
 
             total_protocols += 1
             total_turnout += turnout
-            ages_array += [calculate_age(p["birthday"], today) for p in club_lineup]
+            ages_array += [calculate_age(get_player_info(mid, p).birthday, today) for p in club_lineup]
 
         return ClubStats(
             total_protocols=total_protocols,

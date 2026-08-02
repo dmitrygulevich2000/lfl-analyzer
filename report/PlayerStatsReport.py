@@ -16,10 +16,7 @@ class PlayerStatsReportBase(Report):
         pass
 
     def _load_for_matches(self, club, match_ids) -> PlayerStats:
-        return load_player_stats(club, match_ids, self.build_id).load_assists(
-            club,
-            set(match_ids),
-        )
+        return load_player_stats(club, match_ids, self.build_id).load_assists(club, set(match_ids))
 
     def _finalize(self, stats: PlayerStats):
         self.stats = stats.calc_points().calc_scores()
@@ -30,7 +27,7 @@ class PlayerStatsReportBase(Report):
         display_df = self.stats.player_df.reset_index(names="person_id")
         display_df["player_title"] = display_df["person_id"].apply(lambda pnid: (
             pr := self.stats.player_info[pnid],
-            renderer.get_href(pr.name, build_player_url(pr.person_id, pr.player_id))
+            renderer.get_href(pr.name, build_player_url(pr.person_id, pr.player_id)) if pr.person_id > 0 else pr.name
         )[-1])
         display_df["amplua"] = display_df["person_id"].apply(lambda pnid: self.stats.player_info[pnid].amplua_text)
         df_floats_round2(display_df, [
@@ -78,7 +75,7 @@ class LastMatchesPlayerStatsReport(PlayerStatsReportBase):
         self._finalize(stats)
 
     def _customize_table(self, display_df: pd.DataFrame) -> pd.DataFrame:
-        df = display_df[display_df["games"] > 1].copy()
+        df = display_df[display_df["games"] > 0].copy()
         df.sort_values("goals", ascending=False, inplace=True)
         df = df[[
             "player_title", "amplua", "games",

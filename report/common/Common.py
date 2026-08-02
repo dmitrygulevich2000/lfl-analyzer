@@ -1,3 +1,4 @@
+import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import sys
@@ -5,6 +6,7 @@ from typing import Dict, List, Self, Set
 
 import pandas as pd
 
+from .Ringers import *
 from Util import *
 from loader import MatchesLoader, PlayerMatchesLoader, ProtocolLoader
 
@@ -26,13 +28,6 @@ def club_points(match_json, club_id):
     return match_json["away_points"]
 
 
-AMPLUA_TEXTS = ["вр", "защ", "п/з", "нап"]
-
-
-def amplua_text(amplua):
-    return AMPLUA_TEXTS[amplua - 1]
-
-
 def is_techical_defeat(match_json):
     return match_json["technical_defeat"]["data"][0] == ord('1')
 
@@ -41,17 +36,16 @@ def load_last_matches(club, days):
     date_threshold = datetime.today().astimezone(TZ) - timedelta(days=days)
     matches_json = MatchesLoader(club).load_json()
 
-    last_matches_json = [match for match in matches_json if
-                         datetime.fromisoformat(match["match_date_time"]) > date_threshold]
+    def get_match_date(match_json):
+        date = match_json["match_date_time"]
+        if date is None:
+            date = match_json["last_edit_date"]
+        return date
+
+    last_matches_json = [match for match in matches_json if get_match_date(match) is not None and
+                         datetime.fromisoformat(get_match_date(match)) > date_threshold]
     return sorted(last_matches_json, key=lambda m: datetime.fromisoformat(m["match_date_time"]))
 
-
-@dataclass
-class PlayerInfo:
-    person_id: int
-    player_id: int
-    name: str
-    amplua_text: str
 
 # data science helpers
 
@@ -116,6 +110,9 @@ class PlayerStats:
         return self
 
     def load_assists(self, club_id: int, match_ids: Set[int], season_hint: int = None):
+        self.player_df["assists"] = 0
+        return self
+
         player_assists = {}
         for player in self.player_info.values():
             player_assists[player.person_id] = 0
@@ -142,18 +139,17 @@ class PlayerStats:
         total_club_points = 0
 
         for mid in match_ids:
-            protocol = ProtocolLoader(build_id, mid).load_json()
+            loader = ProtocolLoader(build_id, mid)
+            protocol = loader.load_json()
 
+            if protocol["lineup"] is None:
+                raise RuntimeError(f"null lineup for {loader.get_url()}")
             match_players = {
-                player["person_id"]: PlayerInfo(
-                    player["person_id"],
-                    player["player_id"],
-                    player["player_name"],
-                    amplua_text(player["amplua"]),
-                )
+                get_person_id(mid, player["person_id"]): get_player_info(mid, player)
                 for player in protocol["lineup"] if player["club_id"] == club
             }
-            index = [player["person_id"] for player in protocol["lineup"] if player["club_id"] == club]
+            index = [get_person_id(mid, player["person_id"])
+                     for player in protocol["lineup"] if player["club_id"] == club]
             data = [
                 [
                     1,  # games
@@ -164,10 +160,13 @@ class PlayerStats:
             ]
 
             df = pd.DataFrame(data, index=index, columns=["games", "goals", "points"], dtype="Int32")
+            if protocol["goals"] is None:
+                raise RuntimeError(f"null goals for {loader.get_url()}")
             for goal in protocol["goals"]:
-                if (goal["club_id"] != club or goal["goal_person_id"] not in match_players):
+                goal_person_id = get_person_id(mid, goal["goal_person_id"])
+                if (goal["club_id"] != club or goal_person_id not in match_players):
                     continue
-                df.loc[goal["goal_person_id"], "goals"] += 1
+                df.loc[goal_person_id, "goals"] += 1
 
             if (not is_techical_defeat(protocol["info"])):
                 if len(df) == 0:
