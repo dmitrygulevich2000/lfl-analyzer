@@ -5,6 +5,7 @@ from .TournamentReport import *
 from .LastMatchesReport import *
 from .PlayerStatsReport import *
 from .ClubStatsReport import *
+from .Config import *
 
 import locale
 

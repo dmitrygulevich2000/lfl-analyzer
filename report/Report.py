@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Sequence
 
 from render import Renderer
 
@@ -12,7 +12,7 @@ class Report:
 
 
 class SequenceReport(Report):
-    def __init__(self, *, header: Report = None, reports: List[Report]):
+    def __init__(self, *, header: Report | None = None, reports: Sequence[Report]):
         self.header = header
         self.reports = reports
 

@@ -25,7 +25,7 @@ class LflDataLoader:
         self.cache.set_json(key, data)
         return data
 
-    def _get_cache_key(self):
+    def _get_cache_key(self) -> str:
         pass
 
     def _load_from_api(self):

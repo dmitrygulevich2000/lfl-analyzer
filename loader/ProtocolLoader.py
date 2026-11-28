@@ -1,4 +1,5 @@
 from .LflDataLoader import LflDataLoader
+from .LineupLoader import LineupLoader
 
 
 class ProtocolLoader(LflDataLoader):
@@ -16,5 +17,8 @@ class ProtocolLoader(LflDataLoader):
     def _load_from_api(self):
         url = self.get_url()
         params = {"id": self.match}
+        protocol = LflDataLoader.query_url(url, params)["pageProps"]
 
-        return LflDataLoader.query_url(url, params)["pageProps"]
+        lineup = LineupLoader(self.match).load_json()
+        protocol["lineup"] = lineup
+        return protocol

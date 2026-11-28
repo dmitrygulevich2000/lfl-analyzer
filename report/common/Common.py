@@ -21,6 +21,10 @@ def calculate_age(birthday_str, at_date):
     return age_timedelta.days / 365.25
 
 
+def calculate_age_int(birthday_str, at_date):
+    return int(calculate_age(birthday_str, at_date))
+
+
 def club_points(match_json, club_id):
     if club_id == match_json["home_id"]:
         return match_json["home_points"]
@@ -67,6 +71,7 @@ def df_floats_round2(df: pd.DataFrame, label: str | List[str]) -> pd.DataFrame:
     assert (isinstance(label, list))
     for l in label:
         df[l] = df[l].apply(lambda f: f"{f:.2f}")
+    return df
 
 
 def limit_by_cum_percent_threshold(df: pd.DataFrame, label: str, threshold: float) -> pd.DataFrame:
@@ -137,13 +142,16 @@ class PlayerStats:
         stats_dfs = []
         all_players = {}
         total_club_points = 0
+        total_games = 0
 
         for mid in match_ids:
             loader = ProtocolLoader(build_id, mid)
             protocol = loader.load_json()
 
-            if protocol["lineup"] is None:
-                raise RuntimeError(f"null lineup for {loader.get_url()}")
+            if "lineup" not in protocol or protocol["lineup"] is None:
+                print(f"no lineup for {loader.get_url()}", file=sys.stderr)
+                continue
+            total_games += 1
             match_players = {
                 get_person_id(mid, player["person_id"]): get_player_info(mid, player)
                 for player in protocol["lineup"] if player["club_id"] == club
@@ -176,7 +184,6 @@ class PlayerStats:
                     all_players.update(match_players)
             total_club_points += club_points(protocol["info"], club)
 
-        total_games = len(match_ids)
         stats_df = sum_stats(*stats_dfs)
 
         return PlayerStats(

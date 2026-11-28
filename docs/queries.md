@@ -35,7 +35,10 @@
 2. Протокол матча
    * [https://page.lfl.ru/_next/data/toIPS8Cj48vABV0SifN1J/ru/protocols/924077391.json](https://page.lfl.ru/_next/data/toIPS8Cj48vABV0SifN1J/ru/protocols/924077391.json)
    * в ответе не предусмотрены передачи
-3. Матчи игрока (используется player_id, отсортированы по убыванию даты) 
+   * в ответе не предусмотрены составы
+3. Составы матча
+   * [https://api.lfl.ru/api/matches/924180112/players?per_page=100](https://api.lfl.ru/api/matches/924180112/players?per_page=100)
+4. Матчи игрока (используется player_id, отсортированы по убыванию даты) 
    * [https://api.lfl.ru/api/persons/39335/matches?per_page=30&tournament=29582&season=82](https://api.lfl.ru/api/persons/39335/matches?per_page=30&tournament=29582&season=82)
 
 ### HTML

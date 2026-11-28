@@ -48,7 +48,11 @@ class ClubStatsReportBase(Report):
             if is_techical_defeat(match):
                 continue
 
-            protocol = ProtocolLoader(self.build_id, match["match_id"]).load_json()
+            loader = ProtocolLoader(self.build_id, mid)
+            protocol = loader.load_json()
+            if "lineup" not in protocol or protocol["lineup"] is None:
+                print(f"no lineup for {loader.get_url()}", file=sys.stderr)
+                continue
             club_lineup = [p for p in protocol["lineup"] if
                            p["club_id"] == club and is_club_player(mid, p["person_id"])]
 
